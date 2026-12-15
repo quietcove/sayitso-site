@@ -16,14 +16,16 @@
   var isAndroid = /Android/i.test(ua);
   // pt/ct = App Store Connect campaign link, so installs show up under Analytics > Campaigns.
   var ios = 'https://apps.apple.com/app/apple-store/id6831498348?pt=129737723&ct=' + encodeURIComponent(camp) + '&mt=8';
-  // c=ig_bio / fb_bio / tt_bio / yt_bio / ig_story → organic; anything else (bf_test, ig_ad…) → paid.
-  var src = { fb: 'facebook', tt: 'tiktok', yt: 'youtube' }[camp.split('_')[0]] || 'instagram';
-  var medium = /_(bio|story)$/.test(camp) ? 'social' : 'paid';
+  // c=ig_bio / fb_bio / tt_bio / yt_bio / ig_story / th_… / x_… / web_… → organic; anything else (bf_test, ig_ad…) → paid.
+  // A campaign ending in _kr opens the Korean site on a computer.
+  var src = { fb: 'facebook', tt: 'tiktok', yt: 'youtube', th: 'threads', x: 'twitter', web: 'website' }[camp.split('_')[0]] || 'instagram';
+  // Threads, X and our own site are organic posts, never ads.
+  var medium = (/_(bio|story)$/.test(camp) || /^(threads|twitter|website)$/.test(src)) ? 'social' : 'paid';
   var play = 'https://play.google.com/store/apps/details?id=com.miraenangdok.app&referrer=' +
     encodeURIComponent('utm_source=' + src + '&utm_medium=' + medium + '&utm_campaign=' + camp);
   if (isIOS) location.replace(ios);
   else if (isAndroid) location.replace(play);
-  else location.replace('/');
+  else location.replace(/_kr$/.test(camp) ? '/ko/' : '/');
 })();
 </script>
 </head>
